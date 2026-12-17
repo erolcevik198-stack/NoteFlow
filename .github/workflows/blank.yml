@@ -23,26 +23,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: ZIP dosyasını aç
+      - name: Android projesini aç
         run: |
           sudo apt-get update
           sudo apt-get install -y unzip
-
           mkdir -p android-source
           unzip -o NoteFlow-Android-Source.zip -d android-source
 
-          echo "ZIP İÇERİĞİ:"
-          find android-source -maxdepth 4 -type f | head -100
-
-          echo "GRADLE DOSYALARI:"
-          find android-source -type f \( \
-            -name "gradlew" -o \
-            -name "settings.gradle" -o \
-            -name "settings.gradle.kts" -o \
-            -name "build.gradle" -o \
-            -name "build.gradle.kts" \
-          \)
-
-      - name: Gradle wrapper kontrolü
+      - name: Proje dosyalarını bul
         run: |
-          find android-source -name gradlew -type f
+          find android-source -maxdepth 5 -type f | head -200
