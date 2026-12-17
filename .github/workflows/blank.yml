@@ -23,44 +23,26 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: ZIP dosyasını aç ve projeyi bul
-        shell: bash
+      - name: ZIP dosyasını aç
         run: |
           sudo apt-get update
           sudo apt-get install -y unzip
 
-          if ! find . -name gradlew -type f | grep -q .; then
-            ZIP=$(find . -maxdepth 1 -iname "*.zip" -print -quit)
+          mkdir -p android-source
+          unzip -o NoteFlow-Android-Source.zip -d android-source
 
-            if [ -z "$ZIP" ]; then
-              echo "ZIP dosyası veya Gradle projesi bulunamadı."
-              ls -la
-              exit 1
-            fi
+          echo "ZIP İÇERİĞİ:"
+          find android-source -maxdepth 4 -type f | head -100
 
-            mkdir -p android-source
-            unzip -q "$ZIP" -d android-source
-          fi
+          echo "GRADLE DOSYALARI:"
+          find android-source -type f \( \
+            -name "gradlew" -o \
+            -name "settings.gradle" -o \
+            -name "settings.gradle.kts" -o \
+            -name "build.gradle" -o \
+            -name "build.gradle.kts" \
+          \)
 
-          GRADLE=$(find . -name gradlew -type f | head -1)
-
-          if [ -z "$GRADLE" ]; then
-            echo "Gradle wrapper bulunamadı."
-            exit 1
-          fi
-
-          echo "PROJECT_DIR=$(dirname "$GRADLE")" >> $GITHUB_ENV
-
-      - name: Android APK oluştur
+      - name: Gradle wrapper kontrolü
         run: |
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: APK dosyasını yükle
-        uses: actions/upload-artifact@v7
-        with:
-          name: NoteFlow-APK
-          path: '**/build/outputs/apk/debug/*.apk'
-          if-no-files-found: error
-          retention-days: 7
+          find android-source -name gradlew -type f
