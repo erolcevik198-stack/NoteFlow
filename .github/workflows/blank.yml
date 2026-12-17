@@ -1,0 +1,45 @@
+name: NoteFlow Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "ana", "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: ZIP dosyasını aç
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          unzip NoteFlow-Android-Source.zip -d android-source
+
+      - name: APK oluştur
+        run: |
+          cd android-source
+          GRADLE=$(find . -name gradlew -type f | head -1)
+          if [ -z "$GRADLE" ]; then
+            echo "Gradle dosyası bulunamadı"
+            exit 1
+          fi
+          DIR=$(dirname "$GRADLE")
+          cd "$DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: APK dosyasını kaydet
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoteFlow-APK
+          path: android-source/**/build/outputs/apk/debug/*.apk
